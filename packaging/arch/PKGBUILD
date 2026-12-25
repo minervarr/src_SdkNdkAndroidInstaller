@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Builds from the local source tree (no download):  cd packaging/arch && makepkg -f
+pkgname=android-sdk-installer
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Install the Android SDK and NDK straight from Google, with a simple graphical window'
+arch=('any')
+url='https://github.com/minervarr/src_SdkNdkAndroidInstaller'
+license=('custom')
+depends=('python' 'python-gobject' 'gtk4' 'libadwaita')
+optdepends=('jdk21-openjdk: needed by sdkmanager, d8 and apksigner')
+options=('!strip')
+
+package() {
+    local src="$startdir/../.."
+    install -Dm755 "$src/android_sdk_gui.py"   "$pkgdir/usr/lib/$pkgname/android_sdk_gui.py"
+    install -Dm755 "$src/android_sdk_setup.py" "$pkgdir/usr/lib/$pkgname/android_sdk_setup.py"
+    install -dm755 "$pkgdir/usr/bin"
+    ln -s "/usr/lib/$pkgname/android_sdk_gui.py"   "$pkgdir/usr/bin/android-sdk-gui"
+    ln -s "/usr/lib/$pkgname/android_sdk_setup.py" "$pkgdir/usr/bin/android-sdk-setup"
+
+    install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/$pkgname.desktop" <<'DESK'
+[Desktop Entry]
+Type=Application
+Name=Android SDK Installer
+Comment=Install the Android SDK and NDK
+Exec=android-sdk-gui
+Icon=system-software-install
+Terminal=false
+Categories=Development;
+DESK
+}
