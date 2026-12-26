@@ -1,0 +1,16 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=2.2cm]{geometry}\usepackage{enumitem}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{Essence of AndroidSdkInstaller}\author{src\_AndroidSdkInstaller}\date{2026-12-26}
+\begin{document}\maketitle
+\section*{What is essential}
+One module, \code{android\_sdk\_core.py} (Python 3.10+, standard library only, no user interface): resolve Android SDK/NDK packages from Google's own manifest (\code{repository2-3.xml}), pick versions (\code{resolve}, \code{family}, stable versus pre-release), build an install plan (\code{build\_plan}, \code{Step}), download with resume and retries and verify the SHA-1 Google publishes (\code{download}), extract safely with symlinks kept (\code{install}), write the \code{env.sh} (\code{write\_env}) and detect the JDK (\code{java\_details}). Embedding: put the file on \code{sys.path} and import it; a front end only has to call \code{fetch\_manifest}, \code{load\_archives}, \code{build\_plan}, \code{download}, \code{install}.
+\section*{What is deliberately outside}
+The command-line program (\code{android\_sdk\_setup.py}: argparse, plan table, Java report, smoke test) and the GTK4/libadwaita window (\code{android\_sdk\_gui.py}, which drives Google's own \code{android} CLI and does not use this core) are developer front ends: they live in \code{test\_AndroidSdkInstaller/tools}. Packaging (PKGBUILD, \code{.desktop}) is in \code{test\_AndroidSdkInstaller/packaging}; the manual in \code{doc\_AndroidSdkInstaller}.
+\section*{Known imperfections (kept to preserve behaviour)}
+\code{fetch\_manifest} and \code{download} print progress to stdout/stderr, and \code{resolve} raises \code{SystemExit} on an unknown version; a C++ port or a GUI front end should replace both with callbacks and exceptions. Linux hosts only (\code{host-os} is fixed to \code{linux}).
+\section*{Platform repos}
+None. A public application (a designed installer window) would be \code{src\_linux\_AndroidSdkInstaller}, with this repo as a submodule; it does not exist yet because the GTK window is a developer tool.
+\section*{Naming}
+The project name \code{AndroidSdkInstaller} is correct: ``Android'' here is the thing installed, not a platform prefix.
+\end{document}
